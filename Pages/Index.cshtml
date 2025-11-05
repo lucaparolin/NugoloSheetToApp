@@ -1,0 +1,209 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Generatore Prompt AI per Excel";
+}
+
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <h1 class="text-center mb-4">
+                <i class="bi bi-file-earmark-spreadsheet"></i>
+                Generatore Prompt AI
+            </h1>
+            <p class="text-center text-muted mb-5">
+                Crea prompt ottimizzati per convertire fogli Excel in applicazioni web C#
+            </p>
+
+            @if (!Model.ShowResult)
+            {
+                <div class="card shadow">
+                    <div class="card-body p-4">
+                        <form method="post" enctype="multipart/form-data">
+                            <!-- Step 1: Scopo -->
+                            <div class="mb-4">
+                                <h5 class="card-title">
+                                    <span class="badge bg-primary me-2">1</span>
+                                    Scopo del foglio Excel
+                                </h5>
+                                <div class="form-group mt-3">
+                                    <label asp-for="Request.ExcelPurpose" class="form-label">Descrivi lo scopo del foglio Excel</label>
+                                    <textarea asp-for="Request.ExcelPurpose" class="form-control" rows="3" maxlength="200"
+                                              placeholder="Es: Gestione inventario magazzino con tracking delle giacenze e movimenti"></textarea>
+                                    <div class="form-text">Massimo 200 caratteri</div>
+                                    <span asp-validation-for="Request.ExcelPurpose" class="text-danger"></span>
+                                </div>
+                            </div>
+
+                            <hr class="my-4">
+
+                            <!-- Step 2: Alimentazione dati -->
+                            <div class="mb-4">
+                                <h5 class="card-title">
+                                    <span class="badge bg-primary me-2">2</span>
+                                    Tipo di alimentazione dati
+                                </h5>
+                                <div class="form-group mt-3">
+                                    <div class="form-check mb-2">
+                                        <input class="form-check-input" type="radio" asp-for="Request.DataFeeding"
+                                               value="@DataFeedingType.Manual" id="radioManual" checked>
+                                        <label class="form-check-label" for="radioManual">
+                                            <strong>Manuale</strong> - L'utente inserisce i dati manualmente
+                                        </label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" asp-for="Request.DataFeeding"
+                                               value="@DataFeedingType.Automatic" id="radioAutomatic">
+                                        <label class="form-check-label" for="radioAutomatic">
+                                            <strong>Automatico</strong> - I dati vengono importati automaticamente
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div id="manualDataSection" class="form-group mt-3">
+                                    <label asp-for="Request.ManualDataDescription" class="form-label">Descrivi quali dati verranno inseriti</label>
+                                    <textarea asp-for="Request.ManualDataDescription" class="form-control" rows="3"
+                                              placeholder="Es: Nome prodotto, codice, quantità, prezzo unitario, fornitore"></textarea>
+                                </div>
+
+                                <div id="automaticDataSection" class="form-group mt-3" style="display: none;">
+                                    <label asp-for="Request.ExcelFile" class="form-label">Carica il foglio Excel (opzionale)</label>
+                                    <input asp-for="Request.ExcelFile" class="form-control" type="file"
+                                           accept=".xlsx,.xls,.csv">
+                                    <div class="form-text">Carica un file di esempio per analizzare la struttura</div>
+                                </div>
+                            </div>
+
+                            <hr class="my-4">
+
+                            <!-- Step 3: Livello di riservatezza -->
+                            <div class="mb-4">
+                                <h5 class="card-title">
+                                    <span class="badge bg-primary me-2">3</span>
+                                    Livello di riservatezza
+                                </h5>
+                                <div class="form-group mt-3">
+                                    <select asp-for="Request.Confidentiality" class="form-select">
+                                        <option value="@ConfidentialityLevel.Public">Pubblico - Dati accessibili a tutti</option>
+                                        <option value="@ConfidentialityLevel.Internal">Interno - Solo personale aziendale</option>
+                                        <option value="@ConfidentialityLevel.Confidential" selected>Confidenziale - Personale autorizzato</option>
+                                        <option value="@ConfidentialityLevel.Restricted">Riservato - Massima sicurezza</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <hr class="my-4">
+
+                            <!-- Step 4: Risultato atteso -->
+                            <div class="mb-4">
+                                <h5 class="card-title">
+                                    <span class="badge bg-primary me-2">4</span>
+                                    Risultato desiderato
+                                </h5>
+                                <div class="form-group mt-3">
+                                    <label class="form-label">Tipo di output</label>
+                                    <div class="form-check mb-2">
+                                        <input class="form-check-input" type="radio" asp-for="Request.ResultType"
+                                               value="@ResultType.Report" id="radioReport" checked>
+                                        <label class="form-check-label" for="radioReport">
+                                            <strong>Report</strong> - Visualizzazione e stampa di dati strutturati
+                                        </label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" asp-for="Request.ResultType"
+                                               value="@ResultType.Dashboard" id="radioDashboard">
+                                        <label class="form-check-label" for="radioDashboard">
+                                            <strong>Dashboard</strong> - Pannello interattivo con grafici e KPI
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div class="form-group mt-3">
+                                    <label asp-for="Request.ResultDescription" class="form-label">Descrizione dettagliata del risultato</label>
+                                    <textarea asp-for="Request.ResultDescription" class="form-control" rows="3" maxlength="200"
+                                              placeholder="Es: Report mensile con totali per categoria e grafico delle vendite"></textarea>
+                                    <div class="form-text">Massimo 200 caratteri</div>
+                                    <span asp-validation-for="Request.ResultDescription" class="text-danger"></span>
+                                </div>
+                            </div>
+
+                            <div class="d-grid gap-2 mt-4">
+                                <button type="submit" class="btn btn-primary btn-lg">
+                                    <i class="bi bi-magic"></i> Genera Prompt
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            }
+            else if (Model.Response?.Success == true)
+            {
+                <div class="card shadow mb-4">
+                    <div class="card-body p-4">
+                        <div class="alert alert-success mb-4">
+                            <i class="bi bi-check-circle-fill me-2"></i>
+                            Prompt generato con successo!
+                        </div>
+
+                        <!-- Formato Testo -->
+                        <div class="mb-4">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <h5 class="mb-0">
+                                    <i class="bi bi-file-text"></i> Formato Testo
+                                </h5>
+                                <form method="post" asp-page-handler="DownloadText" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-download"></i> Scarica .txt
+                                    </button>
+                                </form>
+                            </div>
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <pre class="mb-0" style="white-space: pre-wrap; max-height: 300px; overflow-y: auto;">@Model.Response.TextFormat</pre>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Formato Markdown -->
+                        <div class="mb-4">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <h5 class="mb-0">
+                                    <i class="bi bi-markdown"></i> Formato Markdown
+                                </h5>
+                                <form method="post" asp-page-handler="DownloadMarkdown" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-download"></i> Scarica .md
+                                    </button>
+                                </form>
+                            </div>
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <pre class="mb-0" style="white-space: pre-wrap; max-height: 300px; overflow-y: auto;">@Model.Response.MarkdownFormat</pre>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <a href="/" class="btn btn-secondary">
+                                <i class="bi bi-arrow-left"></i> Genera nuovo prompt
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Gestione toggle tra manuale e automatico
+        document.querySelectorAll('input[name="Request.DataFeeding"]').forEach(radio => {
+            radio.addEventListener('change', function() {
+                const isManual = this.value === '@((int)DataFeedingType.Manual)';
+                document.getElementById('manualDataSection').style.display = isManual ? 'block' : 'none';
+                document.getElementById('automaticDataSection').style.display = isManual ? 'none' : 'block';
+            });
+        });
+    </script>
+}

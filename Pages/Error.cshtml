@@ -1,0 +1,26 @@
+@page
+@model ErrorModel
+@{
+    ViewData["Title"] = "Error";
+}
+
+<div class="text-center">
+    <h1 class="text-danger">Error.</h1>
+    <h2 class="text-danger">Si è verificato un errore durante l'elaborazione della richiesta.</h2>
+
+    @if (Model.ShowRequestId)
+    {
+        <p>
+            <strong>Request ID:</strong> <code>@Model.RequestId</code>
+        </p>
+    }
+
+    <h3>Possibili soluzioni:</h3>
+    <ul class="list-unstyled">
+        <li>Verifica che l'API Key di OpenAI sia configurata correttamente</li>
+        <li>Controlla la tua connessione internet</li>
+        <li>Verifica i log dell'applicazione per dettagli</li>
+    </ul>
+
+    <a href="/" class="btn btn-primary mt-3">Torna alla Home</a>
+</div>
